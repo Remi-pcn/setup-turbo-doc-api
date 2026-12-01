@@ -166,7 +166,8 @@ cp -n .registry.env.example .registry.env
 nano .env .registry.env
 ```
 
-Le fichier `.env.example` contient les variables du registry, de l'API et de MySQL.
+Le fichier `.env.example` contient les variables du registry, de l'API, de MySQL
+et les paramètres SMTP facultatifs.
 
 Remplacer toutes les valeurs d'exemple, notamment :
 
