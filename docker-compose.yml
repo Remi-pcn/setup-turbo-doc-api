@@ -1,0 +1,36 @@
+services:
+
+  api:
+    image: ${REGISTRY_URL}/${IMAGE_NAME}:${IMAGE_TAG}
+    pull_policy: always
+    container_name: turbo-doc-api
+    restart: unless-stopped
+    gpus: all
+    env_file:
+      - .env
+    environment:
+      HF_HOME: /app/models/huggingface
+      LOGS_PATH: /app/persistent/logs/api.log
+      HTTP_LOGS_PATH: /app/persistent/logs/http.log
+      QDRANT_HOST: qdrant
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../data/runtime:/app/persistent
+      - ../data/docs:/app/docs
+      - ../data/models:/app/models
+
+  qdrant:
+    image: qdrant/qdrant:latest
+
+    container_name: turbo-doc-qdrant
+    restart: unless-stopped
+
+    ports:
+      - "6333:6333"
+
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+volumes:
+  qdrant_data:
