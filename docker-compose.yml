@@ -12,7 +12,7 @@ services:
       HF_HOME: /app/models/huggingface
       LOGS_PATH: /app/persistent/logs/api.log
       HTTP_LOGS_PATH: /app/persistent/logs/http.log
-      QDRANT_HOST: qdrant
+      QDRANT_HOST: turbo-doc-qdrant
     ports:
       - "8000:8000"
     volumes:
