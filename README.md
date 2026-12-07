@@ -203,6 +203,29 @@ Le volume Docker nommé `qdrant_data` conserve séparément les données Qdrant.
 
 Les logs sont également envoyés sur la sortie du conteneur et restent consultables avec `docker compose logs -f`. Les fichiers applicatifs sont écrits dans `/opt/turbo-doc-deploy/data/runtime/logs/api.log` et `/opt/turbo-doc-deploy/data/runtime/logs/http.log`.
 
+### Tâches cron
+
+Les scripts `crons/daily.sh` et `crons/weekly.sh` s'exécutent sur l'hôte via `cron` ; ils ne nécessitent ni conteneur ni volume Docker supplémentaire. Configurer leurs paramètres :
+
+```bash
+cd /opt/turbo-doc-deploy/installation/crons
+mkdir -p /opt/turbo-doc-deploy/data/runtime/logs
+cp -n cron.env.example cron.env
+nano cron.env
+chmod 600 cron.env
+```
+
+Renseigner `API_URL` avec l'adresse de l'API accessible depuis l'hôte, `TARGET_EMAIL` avec l'adresse destinataire et `CRON_API_TOKEN` avec la même valeur que `MAIL_API_BEARER_TOKEN` dans `/opt/turbo-doc-deploy/installation/.env`. `CRON_LOG_FILE` est préconfiguré vers `/opt/turbo-doc-deploy/data/runtime/logs/cron.log`. Ce chemin se trouve dans le stockage persistant déjà monté par Compose (`../data/runtime:/app/persistent`) : aucun changement de volume n'est nécessaire. Vérifier que le compte qui exécute cron peut écrire dans ce dossier.
+
+Ajouter les horaires souhaités avec `crontab -e`, par exemple pour une exécution quotidienne à 08 h et hebdomadaire le lundi à 08 h (heure du serveur) :
+
+```cron
+0 8 * * * /opt/turbo-doc-deploy/installation/crons/daily.sh
+0 8 * * 1 /opt/turbo-doc-deploy/installation/crons/weekly.sh
+```
+
+Les lancements, réussites et erreurs des deux scripts sont consignés dans `runtime/logs/cron.log`.
+
 Les dossiers bind-mountés sur l'hôte ne sont pas remis à zéro au redémarrage ou au remplacement du conteneur. Au démarrage, l'image crée les répertoires manquants et copie les réglages et le prompt d'exemple uniquement s'ils n'existent pas déjà; les logs sont ajoutés à la suite. Les fichiers peuvent toutefois être modifiés normalement par l'application. Pensez à sauvegarder régulièrement `/opt/turbo-doc-deploy/data/`; les données Qdrant nécessitent toujours la sauvegarde de son volume Docker.
 
 Lors d'une migration d'un déploiement existant, les fichiers de l'ancien conteneur ne sont pas copiés automatiquement dans ces dossiers. Cette configuration démarre depuis les exemples; les données de l'ancien conteneur ne sont pas importées.
